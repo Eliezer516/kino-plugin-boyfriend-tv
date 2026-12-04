@@ -1,7 +1,7 @@
 {
   "id": "boyfriend-tv",
   "name": "Boyfriend TV",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "apiVersion": 6,
   "entry": "plugin.js",
   "description": "Videos para adultos de Boyfriend TV: lo nuevo, lo más popular y lo mejor valorado. Solo para mayores de 18 años.",

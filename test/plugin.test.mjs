@@ -93,6 +93,8 @@ test("browse pagina con el cursor", async () => {
 test("resolve entrega la lista HLS del video", async () => {
   const stream = await run("resolve", "1769784");
   assert.match(stream.url, /^https:\/\/cdn\.boyfriend\.tv\/key=/);
+  // La extensión decide el reproductor en Android: tiene que ser la lista de calidad, no el maestro ".mp4".
+  assert.ok(stream.url.endsWith(".m3u8"), "la URL termina en .m3u8");
   assert.equal(stream.mime, "application/vnd.apple.mpegurl");
   assert.equal(stream.drm, null);
 });

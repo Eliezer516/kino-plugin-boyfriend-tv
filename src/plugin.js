@@ -1,5 +1,5 @@
 import { t } from "./i18n.js";
-import { fetchList, fetchVideoDetails, missingStream } from "./site.js";
+import { bestPlaylist, fetchList, fetchVideoDetails, missingStream } from "./site.js";
 import { buildMain, buildDetail } from "./screens.js";
 
 const MOST = 72; // cards kept in the state: Kino's screen budget is 600 nodes (~7 a card)
@@ -65,7 +65,9 @@ export async function resolve(ref) {
   if (!/^\d{1,12}$/.test(id)) throw kino.error("not_found", "ref with no video id");
   const video = await fetchVideoDetails(id);
   if (!video.hls) throw missingStream();
-  return { url: video.hls, mime: "application/vnd.apple.mpegurl" };
+  // The master playlist ends in ".mp4"; Kino gets the media playlist (".m3u8").
+  const url = await bestPlaylist(video.hls);
+  return { url, mime: "application/vnd.apple.mpegurl" };
 }
 
 // --------------------------------------------------------------- the screen

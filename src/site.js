@@ -184,6 +184,46 @@ export function sourcesFrom(html) {
   }
 }
 
+// The site hands out a master playlist whose address ends in "_TPL_.mp4". Android
+// players decide the format by the extension, take it for a plain MP4 and refuse
+// it ("this device cannot play this video format"), so the master is read here and
+// the media playlist itself (".m3u8") is what Kino gets.
+export async function bestPlaylist(masterUrl) {
+  let res;
+  try {
+    res = await kino.fetch(masterUrl, { headers: { Accept: "application/vnd.apple.mpegurl" } });
+  } catch (e) {
+    return masterUrl;
+  }
+  if (!res.ok || typeof res.text !== "function") return masterUrl;
+
+  const lines = res.text().split("\n");
+  let best = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line.indexOf("#EXT-X-STREAM-INF") !== 0) continue;
+    const bandwidth = /BANDWIDTH=(\d+)/.exec(line);
+    let uri = "";
+    for (let j = i + 1; j < lines.length; j++) {
+      const candidate = lines[j].trim();
+      if (!candidate || candidate.charAt(0) === "#") continue;
+      uri = candidate;
+      break;
+    }
+    if (!uri) continue;
+    const weight = bandwidth ? parseInt(bandwidth[1], 10) : 0;
+    if (!best || weight > best.weight) best = { weight, uri };
+  }
+  if (!best) return masterUrl;
+
+  try {
+    const full = new URL(best.uri, masterUrl).href;
+    return /^https:\/\//i.test(full) ? full : masterUrl;
+  } catch (e) {
+    return masterUrl;
+  }
+}
+
 export async function fetchVideoDetails(id) {
   const { html } = await fetchPage("/videos/" + encodeURIComponent(id) + "/");
   const ld = jsonLd(html) || {};

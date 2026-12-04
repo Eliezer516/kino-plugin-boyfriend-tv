@@ -151,6 +151,39 @@ function sourcesFrom(html) {
     return null;
   }
 }
+async function bestPlaylist(masterUrl) {
+  let res;
+  try {
+    res = await kino.fetch(masterUrl, { headers: { Accept: "application/vnd.apple.mpegurl" } });
+  } catch (e) {
+    return masterUrl;
+  }
+  if (!res.ok || typeof res.text !== "function") return masterUrl;
+  const lines = res.text().split("\n");
+  let best = null;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (line.indexOf("#EXT-X-STREAM-INF") !== 0) continue;
+    const bandwidth = /BANDWIDTH=(\d+)/.exec(line);
+    let uri = "";
+    for (let j = i + 1; j < lines.length; j++) {
+      const candidate = lines[j].trim();
+      if (!candidate || candidate.charAt(0) === "#") continue;
+      uri = candidate;
+      break;
+    }
+    if (!uri) continue;
+    const weight = bandwidth ? parseInt(bandwidth[1], 10) : 0;
+    if (!best || weight > best.weight) best = { weight, uri };
+  }
+  if (!best) return masterUrl;
+  try {
+    const full = new URL(best.uri, masterUrl).href;
+    return /^https:\/\//i.test(full) ? full : masterUrl;
+  } catch (e) {
+    return masterUrl;
+  }
+}
 async function fetchVideoDetails(id) {
   const { html } = await fetchPage("/videos/" + encodeURIComponent(id) + "/");
   const ld = jsonLd(html) || {};
@@ -440,7 +473,8 @@ async function resolve(ref) {
   if (!/^\d{1,12}$/.test(id)) throw kino.error("not_found", "ref with no video id");
   const video = await fetchVideoDetails(id);
   if (!video.hls) throw missingStream();
-  return { url: video.hls, mime: "application/vnd.apple.mpegurl" };
+  const url = await bestPlaylist(video.hls);
+  return { url, mime: "application/vnd.apple.mpegurl" };
 }
 async function loadTab(sort, state) {
   const wanted = SORTS.indexOf(sort) >= 0 ? sort : "nuevo";
