@@ -1,0 +1,18 @@
+node_modules/
+scratch/
+template-tmp/
+probe/
+
+# El kit guarda aquí lo que escribe en las pruebas (nunca se sube).
+.kino-storage.json
+.kino-cookies.json
+.kino-secrets.json
+sdk/config.json
+
+# La clave de firma, si algún día se firma el plugin: NUNCA se sube.
+*.pem
+
+# Artefactos del kit de pruebas
+.kino-shared.json
+.kino-notices.json
+test/tmp-*.json

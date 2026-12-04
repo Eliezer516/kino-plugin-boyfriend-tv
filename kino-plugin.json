@@ -1,0 +1,28 @@
+{
+  "id": "boyfriend-tv",
+  "name": "Boyfriend TV",
+  "version": "1.0.0",
+  "apiVersion": 6,
+  "entry": "plugin.js",
+  "description": "Videos para adultos de Boyfriend TV: lo nuevo, lo más popular y lo mejor valorado. Solo para mayores de 18 años.",
+  "author": "Eliezer516",
+  "homepage": "https://github.com/Eliezer516/kino-plugin-boyfriend-tv",
+  "hosts": ["www.boyfriend.tv", "cdn.boyfriend.tv", "cdn77-t.boyfriendtv.com"],
+  "streamHosts": "any",
+  "capabilities": ["home", "browse", "resolve", "download"],
+  "categories": ["movies"],
+  "discoverable": true,
+  "color": "#C2185B",
+  "theme": { "accent": "#C2185B", "onAccent": "#FFFFFF", "background": "#140F12", "surface": "#221A1F", "highlight": "#F7E9EF" },
+  "icon": "icon.png",
+  "enhancements": {
+    "14": {
+      "capabilities": ["screen"],
+      "screen": { "label": "Boyfriend TV", "labelEn": "Boyfriend TV", "icon": "movie", "menuOpens": "screen" }
+    },
+    "19": {
+      "capabilities": ["screen"],
+      "screen": { "label": "Boyfriend TV", "labelEn": "Boyfriend TV", "icon": "movie", "menuOpens": "screen" }
+    }
+  }
+}
